@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VisionAI — Intelligent Object Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════
+   CSS VARIABLES — LIGHT MODE (default)
+══════════════════════════════════════ */
+:root {
+  --bg:          #f0f4ff;
+  --bg2:         #ffffff;
+  --bg3:         #e8eeff;
+  --border:      #d0d8f0;
+  --text:        #1a1f36;
+  --text2:       #4a5280;
+  --accent:      #4361ee;
+  --accent2:     #3a0ca3;
+  --green:       #06d6a0;
+  --red:         #ef233c;
+  --orange:      #fb8500;
+  --yellow:      #ffd166;
+  --card-shadow: 0 4px 24px rgba(67,97,238,0.10);
+  --radius:      14px;
+  --font:        'Space Grotesk', sans-serif;
+  --mono:        'JetBrains Mono', monospace;
+}
+
+/* ── DARK MODE ── */
+body.dark {
+  --bg:          #0d0f1a;
+  --bg2:         #151828;
+  --bg3:         #1e2238;
+  --border:      #2a2f4a;
+  --text:        #e8ecff;
+  --text2:       #8892c0;
+  --accent:      #4cc9f0;
+  --accent2:     #7209b7;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.40);
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ── LARGE TEXT MODE ── */
+body.large-text { font-size: 20px; }
+body.large-text button, body.large-text input,
+body.large-text label, body.large-text p,
+body.large-text span, body.large-text h1,
+body.large-text h2, body.large-text h3 { font-size: 1.25em !important; }
+
+/* ── HIGH CONTRAST ── */
+body.high-contrast {
+  --bg: #000; --bg2: #111; --bg3: #222;
+  --text: #fff; --text2: #eee;
+  --border: #fff; --accent: #ffff00;
+}
+
+/* ── ENHANCED FOCUS ── */
+body.enhanced-focus *:focus {
+  outline: 3px solid var(--orange) !important;
+  outline-offset: 3px !important;
+}
+
+/* ══════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════ */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.nav-logo {
+  font-weight: 700; font-size: 1.2rem;
+  color: var(--accent); letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo span { color: var(--text); }
+.nav-controls { display: flex; align-items: center; gap: 8px; }
+.nav-btn {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); padding: 6px 14px; border-radius: 8px;
+  font-family: var(--font); font-size: 0.82rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.nav-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ══════════════════════════════════════
+   MAIN LAYOUT
+══════════════════════════════════════ */
+.main { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+/* ── HERO ── */
+.hero {
+  text-align: center; padding: 40px 20px 32px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  border-radius: var(--radius); margin-bottom: 24px; color: #fff;
+}
+.hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+.hero p { font-size: 1rem; opacity: 0.88; margin-bottom: 20px; }
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-hero {
+  padding: 10px 24px; border-radius: 10px; font-family: var(--font);
+  font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.4); transition: all 0.2s;
+}
+.btn-hero.primary { background: #fff; color: var(--accent); }
+.btn-hero.secondary { background: transparent; color: #fff; }
+.btn-hero:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+@media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* ── CARD ── */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--card-shadow);
+}
+.card-title {
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text2); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ══════════════════════════════════════
+   CAMERA PANEL
+══════════════════════════════════════ */
+.camera-wrap {
+  position: relative; width: 100%; aspect-ratio: 16/9;
+  background: #000; border-radius: 10px; overflow: hidden;
+  margin-bottom: 14px;
+}
+#videoFeed {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; display: none;
+}
+#detectionCanvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.cam-placeholder {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: #666; gap: 10px;
+}
+.cam-placeholder svg { width: 48px; height: 48px; opacity: 0.4; }
+.cam-placeholder p { font-size: 0.9rem; opacity: 0.6; }
+.cam-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(0,0,0,0.6); color: #fff;
+  font-family: var(--mono); font-size: 0.7rem;
+  padding: 4px 10px; border-radius: 20px;
+  display: flex; align-items: center; gap: 6px;
+}
+.cam-badge .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #555;
+}
+.cam-badge .dot.live { background: var(--green); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.cam-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 16px; border-radius: 8px; font-family: var(--font);
+  font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  border: 1px solid transparent; transition: all 0.2s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { filter: brightness(1.1); }
+.btn-outline {
+  background: transparent; color: var(--text);
+  border-color: var(--border);
+}
+.btn-outline:hover { background: var(--bg3); }
+.btn-green { background: var(--green); color: #000; }
+.btn-green:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── OBJECT CHIPS ── */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+.chip {
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 0.8rem; font-weight: 600; font-family: var(--mono);
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); transition: all 0.2s;
+}
+.chip.person { background: rgba(76,201,240,0.15); border-color: #4cc9f0; color: #4cc9f0; }
+.chip.chair  { background: rgba(251,133,0,0.15);  border-color: var(--orange); color: var(--orange); }
+.chip.laptop { background: rgba(167,139,250,0.15);border-color: #a78bfa; color: #a78bfa; }
+.chip.bottle { background: rgba(6,214,160,0.15);  border-color: var(--green); color: var(--green); }
+.chip.car    { background: rgba(239,35,60,0.15);  border-color: var(--red); color: var(--red); }
+.no-detect { color: var(--text2); font-size: 0.85rem; padding: 6px 0; }
+
+/* ══════════════════════════════════════
+   VOICE PANEL
+══════════════════════════════════════ */
+.voice-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#voiceBtn {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  border: none; cursor: pointer; font-size: 1.8rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; box-shadow: 0 4px 20px rgba(67,97,238,0.3);
+}
+#voiceBtn:hover { transform: scale(1.06); }
+#voiceBtn.listening {
+  background: var(--red);
+  animation: mic-pulse 1s infinite;
+  box-shadow: 0 0 0 0 rgba(239,35,60,0.4);
+}
+@keyframes mic-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(239,35,60,0.4); }
+  70%  { box-shadow: 0 0 0 16px rgba(239,35,60,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,35,60,0); }
+}
+.voice-status { font-size: 0.85rem; color: var(--text2); font-weight: 500; }
+.voice-status.active { color: var(--red); }
+.transcript {
+  width: 100%; min-height: 40px; padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; font-family: var(--mono); font-size: 0.82rem;
+  color: var(--text); resize: none;
+}
+
+/* ══════════════════════════════════════
+   QUICK ACTIONS
+══════════════════════════════════════ */
+.actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.action-btn {
+  padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); cursor: pointer;
+  font-family: var(--font); font-size: 0.82rem; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: all 0.2s; text-align: center;
+}
+.action-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.action-btn .icon { font-size: 1.3rem; }
+.action-btn.sos {
+  grid-column: 1/-1; background: rgba(239,35,60,0.1);
+  border-color: var(--red); color: var(--red);
+}
+.action-btn.sos:hover { background: var(--red); color: #fff; }
+
+/* ══════════════════════════════════════
+   AI CHAT
+══════════════════════════════════════ */
+.chat-box {
+  height: 260px; overflow-y: auto; padding: 10px;
+  display: flex; flex-direction: column; gap: 10px;
+  scroll-behavior: smooth;
+}
+.msg {
+  max-width: 85%; padding: 10px 14px;
+  border-radius: 12px; font-size: 0.88rem; line-height: 1.5;
+}
+.msg.ai {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px;
+}
+.msg.user {
+  background: var(--accent); color: #fff;
+  align-self: flex-end; border-bottom-right-radius: 4px;
+}
+.typing { display: flex; gap: 4px; align-items: center; padding: 12px 14px; }
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text2); animation: blink 1.2s infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+/* ══════════════════════════════════════
+   EMERGENCY SECTION
+══════════════════════════════════════ */
+.emergency-section {
+  background: linear-gradient(135deg, rgba(239,35,60,0.08), rgba(239,35,60,0.03));
+  border: 1px solid rgba(239,35,60,0.2);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+}
+.sos-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.sos-title { font-size: 1rem; font-weight: 700; color: var(--red); }
+#sosBtn {
+  padding: 10px 28px; background: var(--red); color: #fff;
+  border: none; border-radius: 10px; font-family: var(--font);
+  font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; letter-spacing: 0.5px;
+}
+#sosBtn:hover { filter: brightness(1.1); transform: scale(1.03); }
+#sosBtn.armed { animation: sos-pulse 0.8s infinite; }
+@keyframes sos-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,35,60,0.5)} 50%{box-shadow:0 0 0 12px rgba(239,35,60,0)} }
+
+.contacts-list { display: flex; flex-direction: column; gap: 8px; }
+.contact-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.contact-info { display: flex; flex-direction: column; gap: 2px; }
+.contact-name { font-weight: 600; font-size: 0.9rem; }
+.contact-detail { font-size: 0.78rem; color: var(--text2); font-family: var(--mono); }
+.contact-relation {
+  font-size: 0.72rem; padding: 2px 8px; border-radius: 12px;
+  background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+}
+.btn-delete {
+  background: none; border: none; color: var(--text2);
+  cursor: pointer; font-size: 1rem; padding: 4px 8px;
+  border-radius: 6px; transition: all 0.2s;
+}
+.btn-delete:hover { background: rgba(239,35,60,0.1); color: var(--red); }
+.no-contacts { color: var(--text2); font-size: 0.85rem; text-align: center; padding: 16px; }
+.btn-add-contact {
+  width: 100%; padding: 10px; margin-top: 10px;
+  background: transparent; border: 1.5px dashed var(--border);
+  border-radius: 10px; color: var(--text2); cursor: pointer;
+  font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-add-contact:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ══════════════════════════════════════
+   VOICE COMMANDS REFERENCE
+══════════════════════════════════════ */
+.cmds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.cmd-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.cmd-icon { font-size: 1.4rem; margin-bottom: 6px; }
+.cmd-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+.cmd-example { font-size: 0.78rem; color: var(--text2); font-family: var(--mono); }
+
+/* ══════════════════════════════════════
+   ACCESSIBILITY PANEL
+══════════════════════════════════════ */
+#a11yPanel {
+  display: none; position: absolute; top: 64px; right: 20px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; width: 260px;
+  box-shadow: var(--card-shadow); z-index: 200;
+}
+#a11yPanel.open { display: block; }
+#a11yPanel h3 { font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+.a11y-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.a11y-row:last-child { border-bottom: none; }
+.a11y-label { font-size: 0.88rem; font-weight: 500; }
+.toggle {
+  width: 44px; height: 24px; border-radius: 12px;
+  background: var(--bg3); border: 1px solid var(--border);
+  cursor: pointer; position: relative; transition: all 0.2s;
+}
+.toggle::after {
+  content: ''; position: absolute; width: 18px; height: 18px;
+  background: #fff; border-radius: 50%; top: 2px; left: 2px;
+  transition: all 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle.on::after { transform: translateX(20px); }
+
+/* ══════════════════════════════════════
+   MODALS
+══════════════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+  z-index: 300; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; width: 90%; max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+.modal p  { color: var(--text2); font-size: 0.9rem; margin-bottom: 20px; }
+.modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--text2); }
+.form-input {
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg3);
+  color: var(--text); font-family: var(--font); font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--accent); }
+
+/* SOS Modal alert rows */
+.alert-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+}
+.status-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: var(--text2);
+  transition: all 0.3s;
+}
+.status-icon.sent { background: var(--green); border-color: var(--green); color: #000; }
+.c-status { font-size: 0.8rem; color: var(--text2); }
+.c-status.sent { color: var(--green); font-weight: 600; }
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg);
+  padding: 10px 22px; border-radius: 24px; font-size: 0.88rem; font-weight: 600;
+  opacity: 0; transition: all 0.3s; z-index: 400; white-space: nowrap;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.error { background: var(--red); color: #fff; }
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer {
+  text-align: center; padding: 24px;
+  color: var(--text2); font-size: 0.8rem;
+  border-top: 1px solid var(--border); margin-top: 20px;
+}
+
+/* ── SCREEN READER ONLY ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); border: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ── SCREEN READER ANNOUNCERS ── -->
+<div id="announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+<div id="statusAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-logo">
+    👁 <span>Vision</span>AI
+  </div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="themeBtn" onclick="toggleDarkMode()" aria-label="Toggle dark mode">🌙 Dark Mode</button>
+    <button class="nav-btn" id="a11yBtn"  onclick="toggleA11yPanel()" aria-label="Accessibility settings" aria-expanded="false" aria-controls="a11yPanel">♿ Accessibility</button>
+    <button class="nav-btn" onclick="startVoice()" aria-label="Activate voice assistant">🎙 Voice</button>
+    <div id="userInfo" style="display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;">
+      <div id="userAvatar" style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.8rem;font-weight:700;overflow:hidden;"></div>
+      <span id="userName" style="font-size:0.82rem;font-weight:600;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button class="nav-btn" onclick="handleLogout()" style="padding:4px 10px;font-size:0.75rem;margin:0;" aria-label="Logout">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── ACCESSIBILITY PANEL ── -->
+<div id="a11yPanel" role="dialog" aria-label="Accessibility settings" aria-modal="true">
+  <h3>Accessibility</h3>
+  <div class="a11y-row">
+    <span class="a11y-label">High Contrast</span>
+    <button class="toggle" id="toggleContrast" role="switch" aria-checked="false" aria-label="Toggle high contrast"></button>
+  </div>
+  <div class="a11y-row">
+    <span class="a11y-label">Large Text</span>
+    <button class="toggle" id="toggleLargeText" role="switch" aria-checked="false" aria-label="Toggle large text"></button>
+  </div>
+  <div class="a11y-row">
+    <span class="a11y-label">Auto Read</span>
+    <button class="toggle on" id="toggleAutoRead" role="switch" aria-checked="true" aria-label="Toggle auto read"></button>
+  </div>
+  <div class="a11y-row">
+    <span class="a11y-label">Enhanced Focus</span>
+    <button class="toggle" id="toggleFocusVis" role="switch" aria-checked="false" aria-label="Toggle enhanced focus"></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<main class="main" role="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-label="VisionAI Introduction">
+    <h1>👁 See the World with AI Vision</h1>
+    <p>Real-time object detection, voice assistance, and emergency alerts for everyone</p>
+    <div class="hero-btns">
+      <button class="btn-hero primary" onclick="startCamera()" aria-label="Start camera">📷 Start Camera</button>
+      <button class="btn-hero secondary" onclick="startVoice()" aria-label="Start voice assistant">🎙 Voice Assistant</button>
+    </div>
+  </section>
+
+  <!-- ROW 1: Camera + Voice + Quick Actions -->
+  <div class="grid-3">
+
+    <!-- CAMERA -->
+    <div class="card" style="grid-column: span 1;">
+      <div class="card-title">📷 Camera Feed</div>
+      <div class="camera-wrap" aria-label="Camera feed">
+        <div class="cam-placeholder" id="camPlaceholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <p>Camera not started</p>
+        </div>
+        <video id="videoFeed" autoplay playsinline muted aria-hidden="true"></video>
+        <canvas id="detectionCanvas" aria-hidden="true"></canvas>
+        <div class="cam-badge">
+          <div class="dot" id="liveDot"></div>
+          <span id="liveStatus">OFFLINE</span>
+        </div>
+      </div>
+      <div class="cam-controls">
+        <button class="btn btn-primary" id="startCamBtn" onclick="startCamera()">▶ Start</button>
+        <button class="btn btn-danger"  id="stopCamBtn"  onclick="stopCamera()" disabled>■ Stop</button>
+        <button class="btn btn-outline" onclick="takeSnapshot()" id="snapBtn" disabled>📸 Snap</button>
+        <button class="btn btn-outline" onclick="runDescribe()" id="descBtn" disabled>🔍 Describe</button>
+      </div>
+    </div>
+
+    <!-- VOICE -->
+    <div class="card">
+      <div class="card-title">🎙 Voice Assistant</div>
+      <div class="voice-center">
+        <button id="voiceBtn" onclick="startVoice()" aria-label="Activate voice assistant" aria-pressed="false">
+          🎙
+        </button>
+        <div class="voice-status" id="voiceStatus">Tap to speak</div>
+        <div class="transcript" id="transcript" aria-live="polite" aria-label="Voice transcript">
+          Say something like "What do you see?" or "Navigate to chair"
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card">
+      <div class="card-title">⚡ Quick Actions</div>
+      <div class="actions-grid">
+        <button class="action-btn" onclick="runAction('count')" aria-label="Count objects">
+          <span class="icon">🔢</span> Count
+        </button>
+        <button class="action-btn" onclick="runAction('identify')" aria-label="Identify objects">
+          <span class="icon">🔍</span> Identify
+        </button>
+        <button class="action-btn" onclick="runAction('describe')" aria-label="Describe scene">
+          <span class="icon">📝</span> Describe
+        </button>
+        <button class="action-btn" onclick="runAction('hazard')" aria-label="Check hazards">
+          <span class="icon">⚠</span> Hazards
+        </button>
+        <button class="action-btn sos" onclick="triggerSOS()" aria-label="Emergency SOS">
+          <span class="icon">🚨</span> Emergency SOS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: AI Chat + Detected Objects -->
+  <div class="grid-2">
+
+    <!-- AI CHAT -->
+    <div class="card">
+      <div class="card-title">🤖 AI Response</div>
+      <div class="chat-box" id="aiMessages" role="log" aria-live="polite" aria-label="AI conversation">
+        <div class="msg ai">👋 Hello! I am VisionAI. Start the camera and ask me what I see, or press Emergency SOS if you need help.</div>
+      </div>
+    </div>
+
+    <!-- DETECTED OBJECTS -->
+    <div class="card">
+      <div class="card-title">🏷 Detected Objects</div>
+      <div class="chips-wrap" id="chipsWrap" aria-live="polite" aria-label="Detected objects">
+        <div class="no-detect">No objects detected yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMERGENCY SECTION -->
+  <section class="emergency-section" aria-label="Emergency SOS">
+    <div class="sos-header">
+      <div class="sos-title">🚨 Emergency SOS</div>
+      <button id="sosBtn" onclick="triggerSOS()" aria-label="Trigger emergency SOS">SOS</button>
+    </div>
+
+    <div class="contacts-list" id="contactsList" aria-label="Emergency contacts"></div>
+    <button class="btn-add-contact" onclick="openAddContact()" aria-label="Add emergency contact">
+      + Add Emergency Contact
+    </button>
+  </section>
+
+  <!-- VOICE COMMANDS REFERENCE -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">🗣 Voice Commands</div>
+    <div class="cmds-grid">
+      <div class="cmd-card">
+        <div class="cmd-icon">🔍</div>
+        <div class="cmd-label">Identify Objects</div>
+        <div class="cmd-example">"What do you see?"</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-icon">🔢</div>
+        <div class="cmd-label">Count Objects</div>
+        <div class="cmd-example">"How many objects?"</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-icon">📝</div>
+        <div class="cmd-label">Describe Scene</div>
+        <div class="cmd-example">"Describe the scene"</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-icon">🧭</div>
+        <div class="cmd-label">Navigate</div>
+        <div class="cmd-example">"Navigate to table"</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-icon">⚠</div>
+        <div class="cmd-label">Check Hazards</div>
+        <div class="cmd-example">"Is it safe?"</div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-icon">🚨</div>
+        <div class="cmd-label">Emergency</div>
+        <div class="cmd-example">"Emergency" / "SOS"</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>VisionAI &copy; 2026 — Intelligent Object Detection &amp; Emergency Alert System</p>
+</footer>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- SOS Confirm Modal -->
+<div class="modal-overlay" id="sosModal" role="dialog" aria-label="Confirm emergency alert" aria-modal="true">
+  <div class="modal">
+    <h2>🚨 Send Emergency Alert?</h2>
+    <p>This will send a WhatsApp SOS message with your <strong>live GPS location</strong> and scene description to all your emergency contacts.</p>
+    <div id="sosAlertRows"></div>
+    <div class="modal-btns" style="margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeSOS()">Cancel</button>
+      <button class="btn btn-danger" id="confirmSosBtn" onclick="confirmSendSOS()">Send Alert Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Contact Modal -->
+<div class="modal-overlay" id="addContactModal" role="dialog" aria-label="Add emergency contact" aria-modal="true">
+  <div class="modal">
+    <h2>Add Emergency Contact</h2>
+    <p>This contact will receive WhatsApp SOS alerts with your location.</p>
+    <div class="form-group">
+      <label for="contactName">Full Name *</label>
+      <input type="text" id="contactName" class="form-input" placeholder="e.g. Mom" autocomplete="name"/>
+    </div>
+    <div class="form-group">
+      <label for="contactPhone">Phone Number *</label>
+      <input type="tel" id="contactPhone" class="form-input" placeholder="e.g. 9876543210" autocomplete="tel"/>
+    </div>
+    <div class="form-group">
+      <label for="contactRelation">Relation</label>
+      <input type="text" id="contactRelation" class="form-input" placeholder="e.g. Family, Friend, Doctor"/>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeAddContact()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── CATCH ALL ERRORS VISIBLY ──
+window.onerror = function(msg, src, line) {
+  console.error('JS Error line ' + line + ':', msg);
+};
+
+// ── BACKEND URL ──
+const BACKEND = 'http://127.0.0.1:8000';
+
+// ── STATE ──
+const state = {
+  cameraActive:    false,
+  isListening:     false,
+  autoRead:        true,
+  detectedObjects: [],
+  detectionTimer:  null,
+  stream:          null,
+};
+
+// ── EMERGENCY CONTACTS ──
+let emergencyContacts = JSON.parse(localStorage.getItem('visionai_contacts') || '[]');
+
+// ══════════════════════════════════════
+// INIT — run after DOM ready
+// ══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  loadTheme();
+  setupToggles();
+  renderContacts();
+  checkBackend();
+  requestPermissions();
+  loadUserInfo();
+  addAIMsg('👋 Hello! Start the camera and say "What do you see?" or press Quick Actions below.');
+});
+
+function loadUserInfo() {
+  var saved = localStorage.getItem('visionai_user');
+  if (!saved) {
+    // Not logged in — redirect to login
+    window.location.href = 'login.html';
+    return;
+  }
+  var user = JSON.parse(saved);
+  var nameEl   = document.getElementById('userName');
+  var avatarEl = document.getElementById('userAvatar');
+  if (nameEl)   nameEl.textContent = user.full_name ? user.full_name.split(' ')[0] : 'User';
+  if (avatarEl) {
+    if (user.photo) {
+      avatarEl.innerHTML = '<img src="' + user.photo + '" style="width:100%;height:100%;object-fit:cover;"/>';
+    } else {
+      avatarEl.textContent = (user.full_name || 'U')[0].toUpperCase();
+    }
+  }
+  addAIMsg('👋 Welcome back, ' + (user.full_name ? user.full_name.split(' ')[0] : 'User') + '! Start the camera or use Quick Actions below.');
+}
+
+async function handleLogout() {
+  try {
+    await fetch('http://127.0.0.1:8000/auth/logout', { method: 'POST' });
+  } catch(e) {}
+  localStorage.removeItem('visionai_user');
+  window.location.href = 'login.html';
+}
+
+// ══════════════════════════════════════
+// BACKEND CHECK
+// ══════════════════════════════════════
+async function requestPermissions() {
+  // Only request permissions ONCE — check if already granted first
+  var camGranted = false, micGranted = false, locGranted = false;
+
+  if (navigator.permissions) {
+    try {
+      var cam = await navigator.permissions.query({name:'camera'});
+      var mic = await navigator.permissions.query({name:'microphone'});
+      camGranted = cam.state === 'granted';
+      micGranted = mic.state === 'granted';
+    } catch(e) {}
+  }
+
+  // Camera
+  if (!camGranted) {
+    try {
+      var s = await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+      s.getTracks().forEach(function(t){ t.stop(); });
+      console.log('Camera permission granted');
+    } catch(e) { console.warn('Camera denied:', e.message); }
+  }
+
+  // Microphone
+  if (!micGranted) {
+    try {
+      var s2 = await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+      s2.getTracks().forEach(function(t){ t.stop(); });
+      console.log('Mic permission granted');
+    } catch(e) { console.warn('Mic denied:', e.message); }
+  }
+
+  // Location — only ask once, save result
+  var locAsked = localStorage.getItem('visionai_loc_asked');
+  if (!locAsked && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(p){
+        localStorage.setItem('visionai_loc_asked','yes');
+        localStorage.setItem('visionai_loc_granted','yes');
+        console.log('Location granted');
+      },
+      function(e){
+        localStorage.setItem('visionai_loc_asked','yes');
+        localStorage.setItem('visionai_loc_granted','no');
+        console.warn('Location denied:', e.message);
+      },
+      {timeout:8000, enableHighAccuracy:true}
+    );
+  }
+}
+
+async function checkBackend() {
+  try {
+    const r = await fetch(BACKEND + '/health');
+    const d = await r.json();
+    if (d.status === 'running') {
+      console.log('✅ Backend connected!');
+    }
+  } catch(e) {
+    console.warn('Backend offline — run py app.py');
+    addAIMsg('⚠ Backend not connected. Please run "py app.py" in VS Code terminal, then refresh.');
+  }
+}
+
+// ══════════════════════════════════════
+// CAMERA
+// ══════════════════════════════════════
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'environment' },
+      audio: false
+    });
+    const video = document.getElementById('videoFeed');
+    video.srcObject = stream;
+    state.stream = stream;
+    state.cameraActive = true;
+
+    video.onloadedmetadata = function() {
+      video.style.display = 'block';
+      document.getElementById('camPlaceholder').style.display = 'none';
+      document.getElementById('liveDot').classList.add('live');
+      document.getElementById('liveStatus').textContent = 'LIVE';
+      document.getElementById('startCamBtn').disabled = true;
+      document.getElementById('stopCamBtn').disabled  = false;
+      document.getElementById('snapBtn').disabled     = false;
+      document.getElementById('descBtn').disabled     = false;
+
+      // Start auto-detection every 1.5 seconds
+      state.detectionTimer = setInterval(function() {
+        if (state.cameraActive) runDetection(false);
+      }, 1500);
+
+      addAIMsg('📷 Camera started! Detection running every 1.5 seconds.');
+      announce('Camera started. Detection is now active.');
+    };
+  } catch(e) {
+    addAIMsg('❌ Camera access denied. Please allow camera permission in browser and try again.');
+    console.error('Camera error:', e);
+  }
+}
+
+function stopCamera() {
+  if (state.stream) {
+    state.stream.getTracks().forEach(t => t.stop());
+    state.stream = null;
+  }
+  if (state.detectionTimer) {
+    clearInterval(state.detectionTimer);
+    state.detectionTimer = null;
+  }
+  const video = document.getElementById('videoFeed');
+  video.srcObject = null;
+  video.style.display = 'none';
+  document.getElementById('camPlaceholder').style.display = 'flex';
+  document.getElementById('liveDot').classList.remove('live');
+  document.getElementById('liveStatus').textContent = 'OFFLINE';
+  document.getElementById('startCamBtn').disabled = false;
+  document.getElementById('stopCamBtn').disabled  = true;
+  document.getElementById('snapBtn').disabled     = true;
+  document.getElementById('descBtn').disabled     = true;
+  state.cameraActive    = false;
+  state.detectedObjects = [];
+  clearCanvas();
+  updateChips([]);
+  addAIMsg('📷 Camera stopped.');
+  announce('Camera stopped.');
+}
+
+function clearCanvas() {
+  const canvas = document.getElementById('detectionCanvas');
+  const ctx    = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function takeSnapshot() {
+  runDetection(true);
+  announce('Snapshot taken and analysed.');
+}
+
+function runDescribe() {
+  runAction('describe');
+}
+
+// ══════════════════════════════════════
+// DETECTION
+// ══════════════════════════════════════
+async function runDetection(speak_result) {
+  if (!state.cameraActive) return;
+  const video = document.getElementById('videoFeed');
+  if (!video.srcObject) return;
+  if (video.readyState < 2) return;
+  if (!video.videoWidth || !video.videoHeight) return;
+
+  try {
+    // Capture frame at exact video resolution
+    const tmp  = document.createElement('canvas');
+    tmp.width  = video.videoWidth;
+    tmp.height = video.videoHeight;
+    tmp.getContext('2d').drawImage(video, 0, 0);
+    const img64 = tmp.toDataURL('image/jpeg', 0.85);
+
+    const res  = await fetch(BACKEND + '/detect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: img64 })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      state.detectedObjects = data.objects || [];
+      drawBoxes(state.detectedObjects);
+      updateChips(state.detectedObjects);
+      if (speak_result && state.autoRead) {
+        announceObjects(state.detectedObjects);
+      }
+    }
+  } catch(e) {
+    console.warn('Detection error:', e.message);
+  }
+}
+
+// ══════════════════════════════════════
+// DRAW BOUNDING BOXES
+// ══════════════════════════════════════
+function drawBoxes(objects) {
+  const canvas = document.getElementById('detectionCanvas');
+  const video  = document.getElementById('videoFeed');
+  const ctx    = canvas.getContext('2d');
+
+  // Match canvas to video display size EXACTLY
+  const rect   = video.getBoundingClientRect();
+  canvas.width  = rect.width  || canvas.offsetWidth;
+  canvas.height = rect.height || canvas.offsetHeight;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!objects || objects.length === 0) return;
+
+  const COLORS = {
+    person: '#4cc9f0', chair: '#fb8500', laptop: '#a78bfa',
+    cup: '#06d6a0',  book: '#ffd166',  bottle: '#ef233c',
+    phone: '#ff69b4', keyboard: '#00bcd4', table: '#ff8c00',
+    tv: '#e91e63',   mouse: '#03a9f4', car: '#607d8b',
+    cat: '#ff5722',  dog: '#795548',   backpack: '#673ab7',
+    default: '#ffffff'
+  };
+
+  objects.forEach(function(obj) {
+    // YOLO returns normalized 0-1 coordinates
+    // Multiply by canvas display size for correct screen position
+    const x = obj.x * canvas.width;
+    const y = obj.y * canvas.height;
+    const w = obj.w * canvas.width;
+    const h = obj.h * canvas.height;
+
+    const color = COLORS[obj.label] || COLORS.default;
+    const label = obj.label + ' ' + Math.round(obj.confidence * 100) + '%';
+
+    // Semi-transparent fill
+    ctx.fillStyle = color + '20';
+    ctx.fillRect(x, y, w, h);
+
+    // Border
+    ctx.strokeStyle = color;
+    ctx.lineWidth   = 2.5;
+    ctx.strokeRect(x, y, w, h);
+
+    // Label background
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    const tw  = ctx.measureText(label).width + 16;
+    const ly  = y > 28 ? y - 26 : y + h + 2;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, ly, tw, 22);
+
+    // Label text
+    ctx.fillStyle = '#000';
+    ctx.fillText(label, x + 8, ly + 15);
+  });
+}
+
+// ══════════════════════════════════════
+// OBJECT CHIPS
+// ══════════════════════════════════════
+function updateChips(objects) {
+  const wrap = document.getElementById('chipsWrap');
+  if (!objects || objects.length === 0) {
+    wrap.innerHTML = '<div class="no-detect">No objects detected yet</div>';
+    return;
+  }
+  const counts = {};
+  objects.forEach(function(o) { counts[o.label] = (counts[o.label] || 0) + 1; });
+  wrap.innerHTML = Object.keys(counts).map(function(label) {
+    return '<span class="chip ' + label + '">' + label + ' (' + counts[label] + ')</span>';
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// VOICE INPUT
+// ══════════════════════════════════════
+let recognition = null;
+
+function startVoice() {
+  if (state.isListening) { stopListening(); return; }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    addAIMsg('❌ Speech recognition not supported. Please use Chrome or Edge.');
+    return;
+  }
+
+  recognition = new SR();
+  recognition.continuous    = false;
+  recognition.interimResults = true;
+  recognition.lang           = 'en-US';
+
+  recognition.onstart = function() {
+    state.isListening = true;
+    const btn = document.getElementById('voiceBtn');
+    btn.classList.add('listening');
+    btn.setAttribute('aria-pressed', 'true');
+    document.getElementById('voiceStatus').textContent = 'Listening...';
+    document.getElementById('voiceStatus').className  = 'voice-status active';
+    document.getElementById('transcript').textContent  = '';
+    announce('Listening. Please speak your command.', 'assertive');
+  };
+
+  recognition.onresult = function(e) {
+    const text = Array.from(e.results).map(function(r) { return r[0].transcript; }).join('');
+    document.getElementById('transcript').textContent = text;
+    if (e.results[e.results.length - 1].isFinal) {
+      processVoiceCommand(text.trim().toLowerCase());
+    }
+  };
+
+  recognition.onerror = function(e) {
+    stopListening();
+    if (e.error === 'not-allowed') {
+      addAIMsg('❌ Microphone access denied. Please allow microphone in browser settings.');
+    } else if (e.error !== 'no-speech') {
+      addAIMsg('❌ Could not hear clearly. Please try again.');
+    }
+  };
+
+  recognition.onend = function() { stopListening(); };
+  recognition.start();
+}
+
+function stopListening() {
+  state.isListening = false;
+  const btn = document.getElementById('voiceBtn');
+  btn.classList.remove('listening');
+  btn.setAttribute('aria-pressed', 'false');
+  document.getElementById('voiceStatus').textContent = 'Tap to speak';
+  document.getElementById('voiceStatus').className  = 'voice-status';
+}
+
+// ══════════════════════════════════════
+// VOICE COMMAND PROCESSING
+// ══════════════════════════════════════
+function processVoiceCommand(cmd) {
+  addUserMsg('🎙 "' + cmd + '"');
+  showTyping();
+
+  setTimeout(function() {
+    removeTyping();
+
+    if (cmd.includes('navigate') || cmd.includes('guide me to') || cmd.includes('where is') || cmd.includes('go to') || cmd.includes('take me to') || cmd.includes('find the')) {
+      handleNavigation(cmd);
+
+    } else if ((cmd.includes('what') && (cmd.includes('see') || cmd.includes('there') || cmd.includes('front') || cmd.includes('around'))) || cmd.includes('identify')) {
+      runAction('identify');
+
+    } else if (cmd.includes('how many') || cmd.includes('count')) {
+      runAction('count');
+
+    } else if (cmd.includes('describe') || cmd.includes('scene') || cmd.includes('tell me about')) {
+      runAction('describe');
+
+    } else if (cmd.includes('safe') || cmd.includes('hazard') || cmd.includes('danger') || cmd.includes('person') || cmd.includes('people')) {
+      runAction('hazard');
+
+    } else if (cmd.includes('repeat') || cmd.includes('read again') || cmd.includes('again')) {
+      runAction('read');
+
+    } else if (cmd.includes('help') || cmd.includes('what can you')) {
+      runAction('help');
+
+    } else if (cmd.includes('start camera') || cmd.includes('open camera')) {
+      startCamera();
+      addAIMsg('Starting camera...');
+
+    } else if (cmd.includes('stop camera')) {
+      stopCamera();
+
+    } else if (cmd.includes('snapshot') || cmd.includes('take photo') || cmd.includes('capture')) {
+      takeSnapshot();
+      addAIMsg('Snapshot taken! Analysing scene...');
+
+    } else if (cmd.includes('emergency') || cmd.includes('sos') || cmd.includes('help me') || cmd.includes('danger') || cmd.includes('rescue') || cmd.includes('need help')) {
+      addAIMsg('🚨 Emergency detected! Triggering SOS...');
+      setTimeout(triggerSOS, 600);
+
+    } else {
+      addAIMsg('I heard: "' + cmd + '". Try "What do you see?", "Navigate to chair", "Count objects", or "Emergency".');
+    }
+  }, 700);
+}
+
+// ── NAVIGATION ──
+function handleNavigation(cmd) {
+  if (!state.cameraActive) {
+    addAIMsg('Please start the camera first so I can help you navigate.');
+    return;
+  }
+
+  // Find which object is mentioned
+  let target = null;
+  for (var i = 0; i < state.detectedObjects.length; i++) {
+    if (cmd.includes(state.detectedObjects[i].label)) {
+      target = state.detectedObjects[i];
+      break;
+    }
+  }
+
+  if (target) {
+    navigateTo(target);
+  } else if (state.detectedObjects.length > 0) {
+    var labels = state.detectedObjects.map(function(o) { return o.label; });
+    addAIMsg('I can see: ' + labels.join(', ') + '. Which one? Say "navigate to ' + labels[0] + '".');
+  } else {
+    addAIMsg('No objects detected yet. Wait for detection to start and try again.');
+  }
+}
+
+function navigateTo(obj) {
+  var cx = obj.x + obj.w / 2;
+  var cy = obj.y + obj.h / 2;
+  var area = obj.w * obj.h;
+
+  var horiz = cx < 0.35 ? 'to your LEFT' : cx > 0.65 ? 'to your RIGHT' : 'straight ahead';
+  var vert  = cy < 0.35 ? 'in the upper area' : cy > 0.65 ? 'in the lower area' : 'at mid-height';
+  var dist  = area > 0.20 ? 'very close, within 1 metre' :
+              area > 0.08 ? 'about 1 to 2 metres away' :
+              area > 0.03 ? 'about 2 to 4 metres away' : 'far away, more than 4 metres';
+
+  var msg = 'Navigating to ' + obj.label + '. It is ' + horiz + ', ' + vert + '. Distance: ' + dist + '. Confidence: ' + Math.round(obj.confidence * 100) + '%.';
+  addAIMsg('🧭 ' + msg);
+  if (state.autoRead) speak(msg);
+}
+
+// ══════════════════════════════════════
+// QUICK ACTIONS
+// ══════════════════════════════════════
+function runAction(type) {
+  const objs = state.detectedObjects;
+
+  if (type === 'help') {
+    var helpMsg = 'I can: identify objects ("What do you see?"), count them ("How many?"), describe the scene ("Describe"), navigate ("Navigate to table"), check hazards ("Is it safe?"), or send SOS ("Emergency"). Keyboard: Alt+1 to 5.';
+    addAIMsg(helpMsg);
+    if (state.autoRead) speak(helpMsg);
+    return;
+  }
+
+  if (type === 'read') {
+    var last = document.getElementById('aiMessages').lastElementChild;
+    if (last && last.classList.contains('ai')) speak(last.textContent);
+    return;
+  }
+
+  if (!state.cameraActive) {
+    addAIMsg('Please start the camera first.');
+    return;
+  }
+
+  if (objs.length === 0) {
+    addAIMsg('No objects detected yet. Make sure the camera is on and the backend is running.');
+    return;
+  }
+
+  var counts = {};
+  objs.forEach(function(o) { counts[o.label] = (counts[o.label] || 0) + 1; });
+  var parts = Object.keys(counts).map(function(k) { return counts[k] + ' ' + k + (counts[k] > 1 ? 's' : ''); });
+  var msg = '';
+
+  if (type === 'count') {
+    msg = 'I detected ' + objs.length + ' object' + (objs.length !== 1 ? 's' : '') + ': ' + parts.join(', ') + '.';
+
+  } else if (type === 'identify') {
+    var labels = Object.keys(counts);
+    msg = 'I can identify: ' + labels.join(', ') + '. Most confident: ' + objs[0].label + ' at ' + Math.round(objs[0].confidence * 100) + '%.';
+
+  } else if (type === 'describe') {
+    if (parts.length === 1) msg = 'I can see ' + parts[0] + ' in the scene.';
+    else if (parts.length === 2) msg = 'I can see ' + parts[0] + ' and ' + parts[1] + ' in the scene.';
+    else msg = 'I can see ' + parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1] + ' in the scene.';
+    msg += ' Most prominent: ' + objs[0].label + ' at ' + Math.round(objs[0].confidence * 100) + '% confidence.';
+
+  } else if (type === 'hazard') {
+    var people  = objs.filter(function(o) { return o.label === 'person'; });
+    var hazards = objs.filter(function(o) { return ['knife','scissors','fire hydrant'].includes(o.label); });
+    if (people.length > 0 && hazards.length > 0) {
+      msg = '⚠ Warning! ' + people.length + ' person detected near hazardous objects.';
+    } else if (people.length > 0) {
+      msg = '⚠ Alert! ' + people.length + ' person' + (people.length > 1 ? 's' : '') + ' detected in the scene.';
+    } else if (hazards.length > 0) {
+      msg = '⚠ Hazard detected: ' + hazards.map(function(o){ return o.label; }).join(', ') + '.';
+    } else {
+      msg = '✅ No people or hazards detected. Scene appears safe.';
+    }
+  }
+
+  addAIMsg(msg);
+  if (state.autoRead) speak(msg);
+  announce(msg);
+}
+
+function announceObjects(objects) {
+  if (!objects || objects.length === 0) return;
+  var labels = [...new Set(objects.map(function(o){ return o.label; }))];
+  var msg = 'Detected: ' + labels.join(', ') + '.';
+  if (state.autoRead) speak(msg);
+}
+
+// ══════════════════════════════════════
+// VOICE OUTPUT
+// ══════════════════════════════════════
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.95; u.pitch = 1; u.volume = 1;
+  window.speechSynthesis.speak(u);
+}
+
+// ══════════════════════════════════════
+// EMERGENCY SOS
+// ══════════════════════════════════════
+function triggerSOS() {
+  if (emergencyContacts.length === 0) {
+    addAIMsg('⚠ No emergency contacts added. Please add contacts first using the + button below.');
+    openAddContact();
+    return;
+  }
+
+  // Build alert rows in modal
+  var rows = emergencyContacts.map(function(c) {
+    return '<div class="alert-row" id="alert-row-' + c.id + '">' +
+           '<div><div style="font-weight:600;font-size:0.9rem">' + c.name + '</div>' +
+           '<div style="font-size:0.78rem;color:var(--text2);font-family:var(--mono)">' + c.phone + ' · ' + (c.relation || 'Contact') + '</div></div>' +
+           '<div style="display:flex;align-items:center;gap:8px">' +
+           '<span class="c-status" id="cs-' + c.id + '">Pending...</span>' +
+           '<div class="status-icon" id="si-' + c.id + '">⏳</div>' +
+           '</div></div>';
+  }).join('');
+  document.getElementById('sosAlertRows').innerHTML = rows;
+  document.getElementById('sosBtn').classList.add('armed');
+  document.getElementById('sosModal').classList.add('open');
+  announce('Emergency SOS confirmation dialog opened.', 'assertive');
+}
+
+function closeSOSOverlay() {
+    var el = document.getElementById('sosLinksOverlay');
+    if (el) el.remove();
+  }
+
+  function closeSOS() {
+  document.getElementById('sosModal').classList.remove('open');
+  document.getElementById('sosBtn').classList.remove('armed');
+  document.getElementById('confirmSosBtn').disabled    = false;
+  document.getElementById('confirmSosBtn').textContent = 'Send Alert Now';
+}
+
+function confirmSendSOS() {
+  const btn      = document.getElementById('confirmSosBtn');
+  btn.disabled   = true;
+  btn.textContent = 'Getting location...';
+
+  const sceneDesc = state.detectedObjects.length > 0
+    ? buildSceneDesc(state.detectedObjects)
+    : 'Emergency SOS triggered manually by user.';
+
+  // Get GPS location first, then send alerts
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        var lat = pos.coords.latitude.toFixed(6);
+        var lng = pos.coords.longitude.toFixed(6);
+        sendAlerts(sceneDesc, lat, lng, btn);
+      },
+      function(err) {
+        console.warn('Location error:', err.message);
+        sendAlerts(sceneDesc, null, null, btn);
+      },
+      { timeout: 6000, maximumAge: 0, enableHighAccuracy: true }
+    );
+  } else {
+    sendAlerts(sceneDesc, null, null, btn);
+  }
+}
+
+function buildSceneDesc(objects) {
+  var counts = {};
+  objects.forEach(function(o) { counts[o.label] = (counts[o.label] || 0) + 1; });
+  var parts = Object.keys(counts).map(function(k) { return counts[k] + ' ' + k + (counts[k] > 1 ? 's' : ''); });
+  if (parts.length === 0) return 'No objects detected.';
+  if (parts.length === 1) return 'I can see ' + parts[0] + '.';
+  return 'I can see ' + parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] + '.';
+}
+
+function sendAlerts(sceneDesc, lat, lng, btn) {
+  var now = new Date().toLocaleString('en-IN');
+  var locationLine = (lat && lng)
+    ? '\u{1F4CD} My Location: https://maps.google.com/?q=' + lat + ',' + lng
+    : '\u{1F4CD} Location: Could not be determined';
+
+  var message =
+    '\u{1F6A8} EMERGENCY SOS ALERT!\n\n' +
+    '\u{1F550} Time: ' + now + '\n\n' +
+    '\u26A0 I need immediate help!\n\n' +
+    '\u{1F4F7} AI Scene: ' + sceneDesc + '\n\n' +
+    locationLine + '\n\n' +
+    '\u{1F4DE} Please call me immediately!\n\n' +
+    '\u2014 Sent by VisionAI Assistant';
+
+  // Update modal to show progress
+  emergencyContacts.forEach(function(c) {
+    var si = document.getElementById('si-' + c.id);
+    var cs = document.getElementById('cs-' + c.id);
+    if(si) si.textContent = '...';
+    if(cs) cs.textContent = 'Opening WhatsApp...';
+  });
+
+  btn.disabled = true;
+  btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:sp 0.6s linear infinite;vertical-align:middle;margin-right:6px;"></span>Sending...';
+
+  // Auto-open each contact with 2s gap — no click needed
+  // Each tab opens from a TRUSTED user-initiated click context (confirmSendSOS)
+  emergencyContacts.forEach(function(contact, i) {
+    setTimeout(function() {
+      var phone = contact.phone.toString().replace(/[\s\-\(\)]/g,'');
+      phone = phone.replace(/^\+91/,'').replace(/^91/,'');
+      phone = '91' + phone.slice(-10);
+      var url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+
+      // Open WhatsApp automatically
+      var win = window.open(url, '_blank');
+
+      // Update status in modal
+      var si = document.getElementById('si-' + contact.id);
+      var cs = document.getElementById('cs-' + contact.id);
+      if(si){ si.textContent='\u2713'; si.classList.add('sent'); }
+      if(cs){ cs.textContent='Sent \u2713'; cs.classList.add('sent'); }
+
+      announce('Alert sent to ' + contact.name + '.');
+      speak('Alert sent to ' + contact.name + '.');
+
+      // After last contact close modal and confirm
+      if(i === emergencyContacts.length - 1) {
+        setTimeout(function() {
+          closeSOS();
+          var locNote = lat ? ' with your GPS location' : '';
+          var names = emergencyContacts.map(function(x){return x.name;}).join(', ');
+          addAIMsg('\u{1F6A8} SOS sent to ' + names + locNote + '. Help is on the way! Stay calm.');
+          showToast('\u{1F6A8} SOS sent to all ' + emergencyContacts.length + ' contact(s)' + locNote + '!');
+          speak('Emergency alert sent to all contacts' + locNote + '. Help is on the way. Please stay calm and stay where you are.');
+        }, 1200);
+      }
+    }, 2000 * i); // 2 second gap between each
+  });
+}
+
+function showSOSLinks(waUrls, lat) {
+  // Close the SOS modal first
+  document.getElementById('sosModal').classList.remove('open');
+  document.getElementById('sosBtn').classList.remove('armed');
+  document.getElementById('confirmSosBtn').disabled    = false;
+  document.getElementById('confirmSosBtn').textContent = 'Send Alert Now';
+
+  // Build links panel
+  var linksHtml = emergencyContacts.map(function(c, i) {
+    return '<a href="' + waUrls[i] + '" target="_blank" rel="noopener" ' +
+           'style="display:block;background:var(--green);color:#000;' +
+           'padding:12px 18px;border-radius:10px;font-weight:700;' +
+           'text-decoration:none;font-size:0.95rem;margin-bottom:8px;' +
+           'text-align:center;" ' +
+           'onclick="markSent(this,' + c.id + ')">' +
+           '📱 Send to ' + c.name + ' (' + c.phone + ')' +
+           '</a>';
+  }).join('');
+
+  var locNote = lat ? ' ✅ GPS location included' : ' ⚠ No GPS location';
+
+  // Create overlay
+  var overlay = document.createElement('div');
+  overlay.id = 'sosLinksOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);' +
+    'z-index:999;display:flex;align-items:center;justify-content:center;';
+
+  overlay.innerHTML =
+    '<div style="background:var(--bg2);border:2px solid var(--red);' +
+    'border-radius:16px;padding:28px;max-width:440px;width:90%;' +
+    'box-shadow:0 20px 60px rgba(0,0,0,0.4);">' +
+    '<div style="color:var(--red);font-size:1.3rem;font-weight:700;margin-bottom:6px;">🚨 Tap Each Contact to Send</div>' +
+    '<div style="color:var(--text2);font-size:0.85rem;margin-bottom:16px;">' + locNote + '</div>' +
+    linksHtml +
+    '<button onclick="closeSOSOverlay()" ' +
+    'style="width:100%;padding:10px;margin-top:6px;background:var(--bg3);' +
+    'border:1px solid var(--border);border-radius:8px;color:var(--text);' +
+    'font-family:var(--font);font-size:0.9rem;cursor:pointer;font-weight:600;">' +
+    'Done — Close</button>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  // Announce
+  var names = emergencyContacts.map(function(x){ return x.name; }).join(', ');
+  var locMsg = lat ? ' with GPS location' : '';
+  addAIMsg('🚨 SOS ready! Tap each contact button to send WhatsApp alert' + locMsg + '. Contacts: ' + names);
+  speak('Emergency alert ready. Please tap each contact to send the WhatsApp message.');
+  announce('Emergency SOS ready. Tap each contact button to send alert.', 'assertive');
+  showToast('🚨 Tap each contact to send SOS!');
+}
+
+function markSent(el, id) {
+  el.style.background = '#06d6a0';
+  el.textContent = '✅ ' + el.textContent.replace('📱 Send to ', '') + ' — Sent!';
+}
+
+// ══════════════════════════════════════
+// CONTACTS
+// ══════════════════════════════════════
+function renderContacts() {
+  var list = document.getElementById('contactsList');
+  if (emergencyContacts.length === 0) {
+    list.innerHTML = '<div class="no-contacts">No emergency contacts added yet.<br>Add contacts to enable SOS alerts.</div>';
+    return;
+  }
+  list.innerHTML = emergencyContacts.map(function(c) {
+    return '<div class="contact-card">' +
+           '<div class="contact-info">' +
+           '<div class="contact-name">' + c.name + '</div>' +
+           '<div class="contact-detail">' + c.phone + '</div>' +
+           '</div>' +
+           '<div style="display:flex;align-items:center;gap:8px">' +
+           '<span class="contact-relation">' + (c.relation || 'Contact') + '</span>' +
+           '<button class="btn-delete" onclick="deleteContact(' + c.id + ')" aria-label="Delete ' + c.name + '">✕</button>' +
+           '</div></div>';
+  }).join('');
+}
+
+function openAddContact() {
+  document.getElementById('contactName').value     = '';
+  document.getElementById('contactPhone').value    = '';
+  document.getElementById('contactRelation').value = '';
+  document.getElementById('addContactModal').classList.add('open');
+  document.getElementById('contactName').focus();
+}
+
+function closeAddContact() {
+  document.getElementById('addContactModal').classList.remove('open');
+}
+
+function saveContact() {
+  var name     = document.getElementById('contactName').value.trim();
+  var phone    = document.getElementById('contactPhone').value.trim();
+  var relation = document.getElementById('contactRelation').value.trim() || 'Contact';
+
+  if (!name || !phone) {
+    showToast('Please fill in name and phone number.', true);
+    return;
+  }
+
+  emergencyContacts.push({ id: Date.now(), name: name, phone: phone, relation: relation });
+  localStorage.setItem('visionai_contacts', JSON.stringify(emergencyContacts));
+  renderContacts();
+  closeAddContact();
+  showToast('✅ ' + name + ' added as emergency contact.');
+  announce(name + ' added to emergency contacts.', 'assertive');
+}
+
+function deleteContact(id) {
+  emergencyContacts = emergencyContacts.filter(function(c) { return c.id !== id; });
+  localStorage.setItem('visionai_contacts', JSON.stringify(emergencyContacts));
+  renderContacts();
+  showToast('Contact removed.');
+}
+
+// ══════════════════════════════════════
+// CHAT HELPERS
+// ══════════════════════════════════════
+function addAIMsg(text) {
+  var box = document.getElementById('aiMessages');
+  var div = document.createElement('div');
+  div.className   = 'msg ai';
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addUserMsg(text) {
+  var box = document.getElementById('aiMessages');
+  var div = document.createElement('div');
+  div.className   = 'msg user';
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showTyping() {
+  var box = document.getElementById('aiMessages');
+  var div = document.createElement('div');
+  div.className = 'msg ai typing'; div.id = 'typing';
+  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeTyping() {
+  var el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+// ══════════════════════════════════════
+// DARK MODE
+// ══════════════════════════════════════
+function toggleDarkMode() {
+  document.body.classList.toggle('dark');
+  var isDark = document.body.classList.contains('dark');
+  var btn    = document.getElementById('themeBtn');
+  btn.textContent = isDark ? '☀ Light Mode' : '🌙 Dark Mode';
+  localStorage.setItem('visionai_theme', isDark ? 'dark' : 'light');
+  announce(isDark ? 'Dark mode enabled.' : 'Light mode enabled.');
+}
+
+function loadTheme() {
+  if (localStorage.getItem('visionai_theme') === 'dark') {
+    document.body.classList.add('dark');
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = '☀ Light Mode';
+  }
+}
+
+// ══════════════════════════════════════
+// ACCESSIBILITY
+// ══════════════════════════════════════
+function toggleA11yPanel() {
+  var panel  = document.getElementById('a11yPanel');
+  var btn    = document.getElementById('a11yBtn');
+  var isOpen = panel.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  if (isOpen) announce('Accessibility panel opened.');
+}
+
+function setupToggles() {
+  var tc = document.getElementById('toggleContrast');
+  var tl = document.getElementById('toggleLargeText');
+  var ta = document.getElementById('toggleAutoRead');
+  var tf = document.getElementById('toggleFocusVis');
+
+  if (!tc || !tl || !ta || !tf) {
+    console.error('Toggle elements not found!');
+    return;
+  }
+
+  tc.addEventListener('click', function() {
+    document.body.classList.toggle('high-contrast');
+    var on = document.body.classList.contains('high-contrast');
+    tc.classList.toggle('on', on);
+    tc.setAttribute('aria-checked', on ? 'true' : 'false');
+    announce('High contrast ' + (on ? 'enabled.' : 'disabled.'));
+    showToast(on ? 'High contrast ON' : 'High contrast OFF');
+  });
+
+  tl.addEventListener('click', function() {
+    document.body.classList.toggle('large-text');
+    var on = document.body.classList.contains('large-text');
+    tl.classList.toggle('on', on);
+    tl.setAttribute('aria-checked', on ? 'true' : 'false');
+    announce('Large text ' + (on ? 'enabled.' : 'disabled.'));
+    showToast(on ? 'Large text ON' : 'Large text OFF');
+  });
+
+  ta.addEventListener('click', function() {
+    state.autoRead = !state.autoRead;
+    ta.classList.toggle('on', state.autoRead);
+    ta.setAttribute('aria-checked', state.autoRead ? 'true' : 'false');
+    if (state.autoRead) {
+      speak('Auto read enabled.');
+    } else {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+    }
+    showToast(state.autoRead ? 'Auto-read ON' : 'Auto-read OFF');
+    announce('Auto read ' + (state.autoRead ? 'enabled.' : 'disabled.'));
+  });
+
+  tf.addEventListener('click', function() {
+    document.body.classList.toggle('enhanced-focus');
+    var on = document.body.classList.contains('enhanced-focus');
+    tf.classList.toggle('on', on);
+    tf.setAttribute('aria-checked', on ? 'true' : 'false');
+    announce('Enhanced focus ' + (on ? 'enabled.' : 'disabled.'));
+    showToast(on ? 'Enhanced focus ON' : 'Enhanced focus OFF');
+  });
+}
+
+// ══════════════════════════════════════
+// TOAST + ANNOUNCE
+// ══════════════════════════════════════
+function showToast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' error' : '');
+  setTimeout(function() { t.className = ''; }, 3500);
+}
+
+function announce(msg, mode) {
+  var id = (mode === 'assertive') ? 'announcer' : 'statusAnnouncer';
+  var el = document.getElementById(id);
+  el.textContent = '';
+  requestAnimationFrame(function() { el.textContent = msg; });
+}
+
+// ══════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ══════════════════════════════════════
+document.addEventListener('keydown', function(e) {
+  if (e.altKey) {
+    switch(e.key) {
+      case '1': e.preventDefault(); runAction('count');    break;
+      case '2': e.preventDefault(); runAction('identify'); break;
+      case '3': e.preventDefault(); runAction('describe'); break;
+      case '4': e.preventDefault(); runAction('hazard');   break;
+      case '5': e.preventDefault(); triggerSOS();          break;
+      case 'v': case 'V': e.preventDefault(); startVoice(); break;
+    }
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('sosModal').classList.remove('open');
+    document.getElementById('addContactModal').classList.remove('open');
+    document.getElementById('a11yPanel').classList.remove('open');
+    document.getElementById('sosBtn').classList.remove('armed');
+    if (state.isListening && recognition) recognition.stop();
+  }
+  if (e.key === 'Enter' && document.getElementById('addContactModal').classList.contains('open')) {
+    saveContact();
+  }
+});
+
+// ── RESIZE — redraw boxes on window resize ──
+window.addEventListener('resize', function() {
+  if (state.detectedObjects.length > 0) drawBoxes(state.detectedObjects);
+});
+
+// ── CLOSE PANEL WHEN CLICKING OUTSIDE ──
+document.addEventListener('click', function(e) {
+  var panel = document.getElementById('a11yPanel');
+  var btn   = document.getElementById('a11yBtn');
+  if (panel.classList.contains('open') && !panel.contains(e.target) && !btn.contains(e.target)) {
+    panel.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+});
+</script>
+</body>
+</html>

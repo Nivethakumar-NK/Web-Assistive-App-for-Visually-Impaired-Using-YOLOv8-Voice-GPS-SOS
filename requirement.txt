@@ -1,0 +1,12 @@
+py -m pip install -r requirements.txt
+```
+
+That's it! It will install all 5 packages automatically.
+
+Since they are already installed you will see:
+```
+Requirement already satisfied: flask
+Requirement already satisfied: flask-cors
+Requirement already satisfied: ultralytics
+Requirement already satisfied: opencv-python
+Requirement already satisfied: numpy 

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VisionAI — Login / Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#07090f; --bg2:#0e1120; --bg3:#161a2e; --border:#1f2540;
+  --text:#eef0ff; --text2:#6272a4; --accent:#5b8dee; --purple:#a855f7;
+  --green:#22d3a0; --red:#ff4565; --font:'Outfit',sans-serif;
+}
+body.light { --bg:#f0f4ff; --bg2:#fff; --bg3:#eef1ff; --border:#dde2f5; --text:#1a1f3a; --text2:#6272a4; }
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family:var(--font); background:var(--bg); color:var(--text);
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+  background-image:
+    radial-gradient(ellipse 55% 40% at 15% 15%,rgba(91,141,238,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 35% at 85% 85%,rgba(168,85,247,0.06) 0%,transparent 60%);
+}
+.card {
+  width:100%; max-width:460px; background:var(--bg2);
+  border:1px solid var(--border); border-radius:24px; overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,0.4);
+}
+.hdr {
+  padding:32px 32px 24px; text-align:center;
+  background:linear-gradient(180deg,var(--bg3) 0%,transparent 100%);
+  border-bottom:1px solid var(--border);
+}
+.hdr-icon  { font-size:2.8rem; margin-bottom:8px; filter:drop-shadow(0 0 18px rgba(91,141,238,0.5)); }
+.hdr-title {
+  font-size:1.8rem; font-weight:800; letter-spacing:-0.5px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; color:transparent;
+}
+.hdr-sub { font-size:0.82rem; color:var(--text2); margin-top:4px; }
+.tabs { display:flex; background:var(--bg3); border-bottom:1px solid var(--border); }
+.tab {
+  flex:1; padding:14px; background:none; border:none;
+  font-family:var(--font); font-size:0.95rem; font-weight:600;
+  color:var(--text2); cursor:pointer; border-bottom:3px solid transparent; transition:all 0.2s;
+}
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--bg2); }
+.tab:hover:not(.active) { color:var(--text); }
+.body { padding:24px 28px 32px; }
+.form { display:none; }
+.form.active { display:block; }
+.alert { padding:12px 14px; border-radius:10px; font-size:0.85rem; font-weight:500; margin-bottom:16px; display:none; }
+.alert.show { display:block; }
+.alert.err  { background:rgba(255,69,101,0.1); border:1px solid rgba(255,69,101,0.3); color:var(--red); }
+.alert.ok   { background:rgba(34,211,160,0.1); border:1px solid rgba(34,211,160,0.3); color:var(--green); }
+.photo-row {
+  display:flex; align-items:center; gap:14px;
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:12px; padding:14px 16px; margin-bottom:18px;
+}
+.photo-circle {
+  width:64px; height:64px; border-radius:50%; flex-shrink:0;
+  background:var(--bg); border:2px dashed var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.6rem; cursor:pointer; overflow:hidden; transition:all 0.2s;
+}
+.photo-circle:hover { border-color:var(--accent); }
+.photo-circle img { width:100%; height:100%; object-fit:cover; }
+.photo-info .pt { font-size:0.88rem; font-weight:600; margin-bottom:2px; }
+.photo-info .ps { font-size:0.75rem; color:var(--text2); }
+#photoInput { display:none; }
+.fg { margin-bottom:16px; }
+.fg label { display:block; font-size:0.78rem; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; }
+.iw { position:relative; }
+.ii { position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:0.95rem; pointer-events:none; }
+.fi {
+  width:100%; padding:12px 40px 12px 38px;
+  background:var(--bg3); border:1.5px solid var(--border);
+  border-radius:10px; color:var(--text);
+  font-family:var(--font); font-size:0.92rem;
+  outline:none; transition:all 0.2s;
+}
+.fi:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(91,141,238,0.12); }
+.eye {
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  background:none; border:none; cursor:pointer; color:var(--text2); font-size:0.95rem; padding:4px;
+}
+.ferr { font-size:0.75rem; color:var(--red); margin-top:5px; display:none; }
+.ferr.show { display:block; }
+.str-row { display:flex; gap:4px; margin-top:6px; }
+.str-seg { flex:1; height:3px; border-radius:2px; background:var(--border); transition:background 0.3s; }
+.str-lbl { font-size:0.72rem; color:var(--text2); margin-top:4px; }
+.btn-sub {
+  width:100%; padding:14px; margin-top:8px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  color:#fff; border:none; border-radius:12px;
+  font-family:var(--font); font-size:1rem; font-weight:700;
+  cursor:pointer; transition:all 0.25s;
+  box-shadow:0 4px 20px rgba(91,141,238,0.25);
+}
+.btn-sub:hover    { transform:translateY(-2px); box-shadow:0 8px 28px rgba(91,141,238,0.35); }
+.btn-sub:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+.sw { text-align:center; margin-top:16px; font-size:0.85rem; color:var(--text2); }
+.sw a { color:var(--accent); font-weight:600; cursor:pointer; }
+.sw a:hover { text-decoration:underline; }
+.spin {
+  display:inline-block; width:16px; height:16px;
+  border:2px solid rgba(255,255,255,0.3); border-top-color:#fff;
+  border-radius:50%; animation:sp 0.6s linear infinite; vertical-align:middle; margin-right:6px;
+}
+@keyframes sp { to { transform:rotate(360deg); } }
+.theme-btn {
+  position:fixed; top:16px; right:16px; z-index:100;
+  background:var(--bg2); border:1px solid var(--border);
+  color:var(--text); padding:8px 14px; border-radius:10px;
+  font-family:var(--font); font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.2s;
+}
+.theme-btn:hover { border-color:var(--accent); }
+</style>
+</head>
+<body>
+
+<button class="theme-btn" id="themeBtn" onclick="toggleTheme()">&#9728; Light</button>
+
+<div class="card">
+
+  <div class="hdr">
+    <div class="hdr-icon">&#128065;</div>
+    <div class="hdr-title">VisionAI</div>
+    <div class="hdr-sub">Intelligent Vision &amp; Emergency Assistant</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabLogin"    onclick="switchTab('login')">Login</button>
+    <button class="tab"        id="tabRegister" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <div class="body">
+
+    <!-- LOGIN -->
+    <div class="form active" id="formLogin">
+      <div class="alert" id="alertLogin"></div>
+
+      <div class="fg">
+        <label for="loginEmail">&#9993; Email Address</label>
+        <div class="iw">
+          <span class="ii">&#9993;</span>
+          <input type="email" id="loginEmail" class="fi" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="ferr" id="errLoginEmail">Please enter a valid email.</div>
+      </div>
+
+      <div class="fg">
+        <label for="loginPass">&#128274; Password</label>
+        <div class="iw">
+          <span class="ii">&#128274;</span>
+          <input type="password" id="loginPass" class="fi" placeholder="Enter your password" autocomplete="current-password"/>
+          <button class="eye" onclick="toggleEye('loginPass',this)" type="button">&#128065;</button>
+        </div>
+        <div class="ferr" id="errLoginPass">Please enter your password.</div>
+      </div>
+
+      <button class="btn-sub" id="btnLogin" onclick="doLogin()">Login to VisionAI</button>
+      <div class="sw">No account? <a onclick="switchTab('register')">Register here</a></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form" id="formRegister">
+      <div class="alert" id="alertReg"></div>
+
+      <div class="photo-row">
+        <div class="photo-circle" id="photoCircle"
+             onclick="document.getElementById('photoInput').click()" title="Click to upload photo">
+          &#128247;
+        </div>
+        <div class="photo-info">
+          <div class="pt">Profile Photo <span style="color:var(--text2);font-size:0.75rem">(optional)</span></div>
+          <div class="ps">Click to upload your picture</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(this)"/>
+      </div>
+
+      <div class="fg">
+        <label for="regName">&#128100; Full Name</label>
+        <div class="iw">
+          <span class="ii">&#128100;</span>
+          <input type="text" id="regName" class="fi" placeholder="Your full name" autocomplete="name"/>
+        </div>
+        <div class="ferr" id="errRegName">Please enter your full name.</div>
+      </div>
+
+      <div class="fg">
+        <label for="regEmail">&#9993; Email Address</label>
+        <div class="iw">
+          <span class="ii">&#9993;</span>
+          <input type="email" id="regEmail" class="fi" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="ferr" id="errRegEmail">Please enter a valid email.</div>
+      </div>
+
+      <div class="fg">
+        <label for="regPhone">&#128241; Phone Number</label>
+        <div class="iw">
+          <span class="ii">&#128241;</span>
+          <input type="tel" id="regPhone" class="fi" placeholder="10-digit mobile number" autocomplete="tel"/>
+        </div>
+        <div class="ferr" id="errRegPhone">Please enter a valid 10-digit number.</div>
+      </div>
+
+      <div class="fg">
+        <label for="regPass">&#128274; Password</label>
+        <div class="iw">
+          <span class="ii">&#128274;</span>
+          <input type="password" id="regPass" class="fi" placeholder="Minimum 6 characters"
+                 autocomplete="new-password" oninput="updateStr(this.value)"/>
+          <button class="eye" onclick="toggleEye('regPass',this)" type="button">&#128065;</button>
+        </div>
+        <div class="str-row">
+          <div class="str-seg" id="s1"></div><div class="str-seg" id="s2"></div>
+          <div class="str-seg" id="s3"></div><div class="str-seg" id="s4"></div>
+        </div>
+        <div class="str-lbl" id="strLbl"></div>
+        <div class="ferr" id="errRegPass">Minimum 6 characters required.</div>
+      </div>
+
+      <div class="fg">
+        <label for="regConfirm">&#128274; Confirm Password</label>
+        <div class="iw">
+          <span class="ii">&#128274;</span>
+          <input type="password" id="regConfirm" class="fi" placeholder="Re-enter your password" autocomplete="new-password"/>
+          <button class="eye" onclick="toggleEye('regConfirm',this)" type="button">&#128065;</button>
+        </div>
+        <div class="ferr" id="errRegConfirm">Passwords do not match.</div>
+      </div>
+
+      <button class="btn-sub" id="btnRegister" onclick="doRegister()">Create My Account</button>
+      <div class="sw">Have an account? <a onclick="switchTab('login')">Login here</a></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const BACKEND = 'http://127.0.0.1:8000';
+let photoB64  = null;
+let curTab    = 'login';
+
+window.addEventListener('DOMContentLoaded', function() {
+  loadTheme();
+  if (localStorage.getItem('visionai_user')) {
+    window.location.href = 'index.html';
+  }
+  // Test backend connection on load
+  testConnection();
+});
+
+function testConnection() {
+  fetch(BACKEND + '/health')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.status === 'running') {
+        console.log('Backend connected!');
+        // Show subtle green dot on title
+        document.title = 'VisionAI — Login';
+      }
+    })
+    .catch(function() {
+      // Show warning under both forms
+      var msg = '&#9888; Backend not running. Open VS Code terminal and run: <b>py app.py</b>';
+      ['alertLogin','alertReg'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) { el.innerHTML = msg; el.className = 'alert show err'; }
+      });
+    });
+}
+
+function switchTab(t) {
+  curTab = t;
+  document.getElementById('formLogin').classList.toggle('active',    t === 'login');
+  document.getElementById('formRegister').classList.toggle('active', t === 'register');
+  document.getElementById('tabLogin').classList.toggle('active',    t === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', t === 'register');
+  clearAll();
+}
+
+async function doLogin() {
+  clearAll();
+  var email = document.getElementById('loginEmail').value.trim();
+  var pass  = document.getElementById('loginPass').value.trim();
+  var ok    = true;
+  if (!email || !email.includes('@')) { show('errLoginEmail'); ok = false; }
+  if (!pass)                           { show('errLoginPass');  ok = false; }
+  if (!ok) return;
+
+  var btn = document.getElementById('btnLogin');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Logging in...';
+
+  try {
+    var res  = await fetch(BACKEND + '/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    });
+    var data = await res.json();
+    if (data.success) {
+      localStorage.setItem('visionai_user', JSON.stringify(data.user));
+      showAlert('alertLogin', '&#10003; ' + data.message + ' Redirecting...', 'ok');
+      setTimeout(function() { window.location.href = 'index.html'; }, 1400);
+    } else {
+      showAlert('alertLogin', '&#10007; ' + data.error, 'err');
+      btn.disabled = false; btn.textContent = 'Login to VisionAI';
+    }
+  } catch(e) {
+    showAlert('alertLogin', '&#10007; Cannot connect to backend. Open VS Code terminal and run: py app.py — then refresh this page.', 'err');
+    btn.disabled = false; btn.textContent = 'Login to VisionAI';
+  }
+}
+
+async function doRegister() {
+  clearAll();
+  var name    = document.getElementById('regName').value.trim();
+  var email   = document.getElementById('regEmail').value.trim();
+  var phone   = document.getElementById('regPhone').value.trim();
+  var pass    = document.getElementById('regPass').value.trim();
+  var confirm = document.getElementById('regConfirm').value.trim();
+  var ok = true;
+  if (!name)                         { show('errRegName');    ok = false; }
+  if (!email || !email.includes('@')){ show('errRegEmail');   ok = false; }
+  if (!phone || phone.length < 10)   { show('errRegPhone');   ok = false; }
+  if (!pass  || pass.length < 6)     { show('errRegPass');    ok = false; }
+  if (pass !== confirm)              { show('errRegConfirm'); ok = false; }
+  if (!ok) return;
+
+  var btn = document.getElementById('btnRegister');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Creating account...';
+
+  try {
+    var res  = await fetch(BACKEND + '/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ full_name: name, email: email, phone: phone, password: pass, photo: photoB64 })
+    });
+    var data = await res.json();
+    if (data.success) {
+      localStorage.setItem('visionai_user', JSON.stringify(data.user));
+      showAlert('alertReg', '&#10003; Account created! Redirecting...', 'ok');
+      setTimeout(function() { window.location.href = 'index.html'; }, 1600);
+    } else {
+      showAlert('alertReg', '&#10007; ' + data.error, 'err');
+      btn.disabled = false; btn.textContent = 'Create My Account';
+    }
+  } catch(e) {
+    showAlert('alertReg', '&#10007; Cannot connect to backend. Open VS Code terminal and run: py app.py — then refresh this page.', 'err');
+    btn.disabled = false; btn.textContent = 'Create My Account';
+  }
+}
+
+function handlePhoto(input) {
+  var file = input.files[0]; if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Photo must be under 2MB.'); return; }
+  var r = new FileReader();
+  r.onload = function(e) {
+    photoB64 = e.target.result;
+    document.getElementById('photoCircle').innerHTML = '<img src="' + photoB64 + '" alt="Photo"/>';
+  };
+  r.readAsDataURL(file);
+}
+
+function updateStr(pwd) {
+  var sc = 0;
+  if (pwd.length >= 6)  sc++;
+  if (pwd.length >= 10) sc++;
+  if (/[A-Z]/.test(pwd)) sc++;
+  if (/[0-9]/.test(pwd) && /[a-z]/.test(pwd)) sc++;
+  var cols = ['#ff4565','#fb923c','#fbbf24','#22d3a0'];
+  var labs = ['Weak','Fair','Good','Strong'];
+  for (var i = 1; i <= 4; i++) {
+    var s = document.getElementById('s' + i);
+    if (s) s.style.background = i <= sc ? cols[sc - 1] : 'var(--border)';
+  }
+  var lbl = document.getElementById('strLbl');
+  if (lbl) {
+    lbl.textContent = pwd ? (labs[Math.min(sc - 1, 3)] || 'Weak') : '';
+    lbl.style.color  = cols[Math.min(sc - 1, 3)] || cols[0];
+  }
+}
+
+function toggleEye(id, btn) {
+  var inp = document.getElementById(id);
+  inp.type        = inp.type === 'password' ? 'text' : 'password';
+  btn.innerHTML   = inp.type === 'password' ? '&#128065;' : '&#128584;';
+}
+
+function showAlert(id, msg, type) {
+  var el = document.getElementById(id);
+  el.innerHTML = msg; el.className = 'alert show ' + type;
+}
+function show(id) {
+  var el = document.getElementById(id); if (el) el.classList.add('show');
+}
+function clearAll() {
+  document.querySelectorAll('.alert').forEach(function(e) { e.className = 'alert'; });
+  document.querySelectorAll('.ferr').forEach(function(e)  { e.classList.remove('show'); });
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { curTab === 'login' ? doLogin() : doRegister(); }
+});
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  var l = document.body.classList.contains('light');
+  document.getElementById('themeBtn').innerHTML = l ? '\uD83C\uDF19 Dark' : '&#9728; Light';
+  localStorage.setItem('visionai_theme', l ? 'light' : 'dark');
+}
+function loadTheme() {
+  if (localStorage.getItem('visionai_theme') === 'light') {
+    document.body.classList.add('light');
+    document.getElementById('themeBtn').innerHTML = '\uD83C\uDF19 Dark';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VisionAI — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f1a; --bg2: #151828; --bg3: #1e2238;
+  --border: #2a2f4a; --text: #e8ecff; --text2: #8892c0;
+  --accent: #4cc9f0; --green: #06d6a0; --red: #ef233c;
+  --orange: #fb8500; --yellow: #ffd166;
+  --font: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 240px; background: var(--bg2); border-right: 1px solid var(--border);
+  padding: 24px 0; display: flex; flex-direction: column; position: fixed;
+  height: 100vh; z-index: 10;
+}
+.sidebar-logo {
+  padding: 0 20px 24px; font-size: 1.2rem; font-weight: 700;
+  color: var(--accent); border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+.sidebar-logo span { color: var(--text); }
+.nav-item {
+  padding: 10px 20px; cursor: pointer; display: flex; align-items: center;
+  gap: 10px; font-size: 0.9rem; font-weight: 500; color: var(--text2);
+  transition: all 0.2s; border-left: 3px solid transparent;
+}
+.nav-item:hover, .nav-item.active {
+  background: var(--bg3); color: var(--text); border-left-color: var(--accent);
+}
+.sidebar-footer {
+  margin-top: auto; padding: 16px 20px;
+  border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text2);
+}
+
+/* ── MAIN ── */
+.main { margin-left: 240px; padding: 28px; flex: 1; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.topbar h1 { font-size: 1.4rem; font-weight: 700; }
+.topbar p  { color: var(--text2); font-size: 0.85rem; margin-top: 2px; }
+.badge {
+  padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+  font-family: var(--mono);
+}
+.badge.green  { background: rgba(6,214,160,0.15);  color: var(--green); }
+.badge.orange { background: rgba(251,133,0,0.15);  color: var(--orange); }
+.badge.red    { background: rgba(239,35,60,0.15);  color: var(--red); }
+
+/* ── STATS ── */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px;
+}
+.stat-label { font-size: 0.78rem; color: var(--text2); text-transform: uppercase;
+  letter-spacing: 1px; font-weight: 600; margin-bottom: 8px; }
+.stat-value { font-size: 2rem; font-weight: 700; font-family: var(--mono); }
+.stat-sub   { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+
+/* ── LOGIN PANEL ── */
+#loginPanel {
+  max-width: 380px; margin: 80px auto; text-align: center;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 40px 32px;
+}
+#loginPanel h2 { font-size: 1.3rem; margin-bottom: 8px; }
+#loginPanel p  { color: var(--text2); font-size: 0.88rem; margin-bottom: 24px; }
+.admin-input {
+  width: 100%; padding: 12px 14px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--bg3);
+  color: var(--text); font-family: var(--font); font-size: 0.9rem;
+  outline: none; margin-bottom: 14px; text-align: center;
+  letter-spacing: 2px;
+}
+.admin-input:focus { border-color: var(--accent); }
+.btn-admin {
+  width: 100%; padding: 12px; background: var(--accent); color: #000;
+  border: none; border-radius: 10px; font-family: var(--font);
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-admin:hover { filter: brightness(1.1); }
+.login-error { color: var(--red); font-size: 0.82rem; margin-top: 8px; }
+
+/* ── TABLE ── */
+.table-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+}
+.table-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.table-title { font-weight: 700; font-size: 1rem; }
+.search-input {
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); font-family: var(--font);
+  font-size: 0.85rem; outline: none; width: 220px;
+}
+.search-input:focus { border-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 16px; text-align: left; font-size: 0.75rem;
+  font-weight: 600; color: var(--text2); text-transform: uppercase;
+  letter-spacing: 0.8px; border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+tbody tr:hover { background: var(--bg3); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 14px 16px; font-size: 0.88rem; vertical-align: middle; }
+
+/* ── USER CELL ── */
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent); display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 0.85rem;
+  color: #000; overflow: hidden; flex-shrink: 0;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-name  { font-weight: 600; font-size: 0.88rem; }
+.user-email { font-size: 0.75rem; color: var(--text2); font-family: var(--mono); }
+
+/* ── STATUS DOT ── */
+.status-dot {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; font-weight: 600;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text2); }
+.dot.online  { background: var(--green); animation: pulse 2s infinite; }
+.dot.offline { background: var(--text2); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── DELETE BTN ── */
+.btn-del {
+  background: rgba(239,35,60,0.1); border: 1px solid rgba(239,35,60,0.3);
+  color: var(--red); padding: 5px 12px; border-radius: 6px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  font-family: var(--font);
+}
+.btn-del:hover { background: var(--red); color: #fff; }
+
+/* ── REFRESH BTN ── */
+.btn-refresh {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); padding: 8px 16px; border-radius: 8px;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  font-family: var(--font); transition: all 0.2s;
+}
+.btn-refresh:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 40px; color: var(--text2); font-size: 0.9rem; }
+
+/* ── LOADING ── */
+.loading { text-align: center; padding: 40px; color: var(--text2); }
+.spinner {
+  display: inline-block; width: 24px; height: 24px;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text); color: var(--bg);
+  padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+  opacity: 0; transition: opacity 0.3s; z-index: 999;
+}
+#toast.show { opacity: 1; }
+#toast.err  { background: var(--red); color: #fff; }
+
+/* ── MOBILE ── */
+@media(max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar-logo, .nav-item span, .sidebar-footer { display: none; }
+  .main { margin-left: 60px; padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PANEL (shown before auth) ══ -->
+<div id="loginPanel">
+  <div style="font-size:2rem;margin-bottom:12px;">🔐</div>
+  <h2>Admin Access</h2>
+  <p>Enter the admin password to view the VisionAI dashboard</p>
+  <input type="password" class="admin-input" id="adminPwd" placeholder="Admin Password"
+         onkeydown="if(event.key==='Enter') adminLogin()"/>
+  <button class="btn-admin" onclick="adminLogin()">Enter Dashboard</button>
+  <div class="login-error" id="adminErr"></div>
+</div>
+
+<!-- ══ DASHBOARD (hidden until auth) ══ -->
+<div class="layout" id="dashboard" style="display:none;">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">👁 <span>Vision</span>AI</div>
+    <div class="nav-item active">👥 <span>Users</span></div>
+    <div class="nav-item" onclick="window.open('login.html','_blank')">🔑 <span>Login Page</span></div>
+    <div class="nav-item" onclick="window.open('index.html','_blank')">🏠 <span>Main App</span></div>
+    <div class="sidebar-footer">VisionAI Admin v1.0</div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <h1>👥 User Management</h1>
+        <p>All registered VisionAI users</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="badge green" id="onlineBadge">⬤ Backend Online</span>
+        <button class="btn-refresh" onclick="loadUsers()">↻ Refresh</button>
+        <button class="btn-refresh" onclick="adminLogout()" style="color:var(--red);">Logout</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="statTotal" style="color:var(--accent);">—</div>
+        <div class="stat-sub">Registered accounts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Latest Signup</div>
+        <div class="stat-value" id="statLatest" style="color:var(--green);font-size:1rem;margin-top:8px;">—</div>
+        <div class="stat-sub">Most recent registration</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">With Photo</div>
+        <div class="stat-value" id="statPhoto" style="color:var(--yellow);">—</div>
+        <div class="stat-sub">Users with profile photo</div>
+      </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">Registered Users</div>
+        <input type="text" class="search-input" id="searchInput"
+               placeholder="🔍 Search name or email..."
+               oninput="filterUsers(this.value)"/>
+      </div>
+
+      <div id="tableBody">
+        <div class="loading">
+          <div class="spinner"></div>
+          <div>Loading users...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const BACKEND  = 'http://127.0.0.1:8000';
+const ADMIN_PWD_KEY = 'visionai_admin_pwd';
+let allUsers = [];
+let adminPassword = '';
+
+// ── AUTO LOGIN IF PASSWORD SAVED ──
+window.addEventListener('DOMContentLoaded', function() {
+  var saved = sessionStorage.getItem(ADMIN_PWD_KEY);
+  if (saved) {
+    adminPassword = saved;
+    showDashboard();
+    loadUsers();
+  }
+});
+
+// ── ADMIN LOGIN ──
+function adminLogin() {
+  var pwd = document.getElementById('adminPwd').value.trim();
+  if (!pwd) return;
+  adminPassword = pwd;
+
+  fetch(BACKEND + '/admin/stats?pwd=' + encodeURIComponent(pwd))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success) {
+        sessionStorage.setItem(ADMIN_PWD_KEY, pwd);
+        showDashboard();
+        loadUsers();
+      } else {
+        document.getElementById('adminErr').textContent = '❌ Wrong password. Try again.';
+      }
+    })
+    .catch(function() {
+      document.getElementById('adminErr').textContent = '❌ Cannot connect. Run "py app.py" first.';
+    });
+}
+
+function showDashboard() {
+  document.getElementById('loginPanel').style.display  = 'none';
+  document.getElementById('dashboard').style.display   = 'flex';
+}
+
+function adminLogout() {
+  sessionStorage.removeItem(ADMIN_PWD_KEY);
+  location.reload();
+}
+
+// ── LOAD ALL USERS ──
+function loadUsers() {
+  document.getElementById('tableBody').innerHTML =
+    '<div class="loading"><div class="spinner"></div><div>Loading...</div></div>';
+
+  fetch(BACKEND + '/admin/users?pwd=' + encodeURIComponent(adminPassword))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.success) { showToast('Error: ' + data.error, true); return; }
+      allUsers = data.users || [];
+      updateStats(allUsers);
+      renderTable(allUsers);
+      document.getElementById('onlineBadge').textContent = '⬤ Backend Online';
+      document.getElementById('onlineBadge').style.color = 'var(--green)';
+    })
+    .catch(function() {
+      document.getElementById('tableBody').innerHTML =
+        '<div class="empty">❌ Cannot connect to backend. Run "py app.py" first.</div>';
+      document.getElementById('onlineBadge').textContent = '⬤ Backend Offline';
+      document.getElementById('onlineBadge').style.color = 'var(--red)';
+    });
+}
+
+// ── UPDATE STATS ──
+function updateStats(users) {
+  document.getElementById('statTotal').textContent = users.length;
+
+  if (users.length > 0) {
+    var latest = users[0];
+    document.getElementById('statLatest').textContent =
+      (latest.full_name || 'Unknown') + '\n' + (latest.created_at || '');
+  } else {
+    document.getElementById('statLatest').textContent = 'No users yet';
+  }
+
+  var withPhoto = users.filter(function(u) { return u.has_photo; }).length;
+  document.getElementById('statPhoto').textContent = withPhoto;
+}
+
+// ── RENDER TABLE ──
+function renderTable(users) {
+  if (users.length === 0) {
+    document.getElementById('tableBody').innerHTML =
+      '<div class="empty">No users registered yet.</div>';
+    return;
+  }
+
+  var html = '<table><thead><tr>' +
+    '<th>#</th><th>User</th><th>Phone</th><th>Photo</th><th>Registered</th><th>Action</th>' +
+    '</tr></thead><tbody>';
+
+  users.forEach(function(u, i) {
+    var initial = (u.full_name || 'U')[0].toUpperCase();
+    var avatarHtml = u.has_photo
+      ? '<div class="avatar"><img src="loading..." alt="photo" ' +
+        'onerror="this.parentElement.textContent=\'' + initial + '\'"/></div>'
+      : '<div class="avatar">' + initial + '</div>';
+
+    html += '<tr>' +
+      '<td><span style="color:var(--text2);font-family:var(--mono);font-size:0.8rem;">#' + u.id + '</span></td>' +
+      '<td><div class="user-cell">' + avatarHtml +
+        '<div><div class="user-name">' + (u.full_name || '—') + '</div>' +
+        '<div class="user-email">' + (u.email || '—') + '</div></div></div></td>' +
+      '<td><span style="font-family:var(--mono);font-size:0.82rem;">' + (u.phone || '—') + '</span></td>' +
+      '<td>' + (u.has_photo
+        ? '<span class="badge green">✓ Yes</span>'
+        : '<span style="color:var(--text2);font-size:0.78rem;">No</span>') + '</td>' +
+      '<td><span style="font-family:var(--mono);font-size:0.78rem;color:var(--text2);">' + (u.created_at || '—') + '</span></td>' +
+      '<td><button class="btn-del" onclick="deleteUser(' + u.id + ', \'' + (u.full_name || 'User') + '\')">Delete</button></td>' +
+      '</tr>';
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('tableBody').innerHTML = html;
+}
+
+// ── SEARCH FILTER ──
+function filterUsers(query) {
+  if (!query) { renderTable(allUsers); return; }
+  var q = query.toLowerCase();
+  var filtered = allUsers.filter(function(u) {
+    return (u.full_name || '').toLowerCase().includes(q) ||
+           (u.email    || '').toLowerCase().includes(q) ||
+           (u.phone    || '').includes(q);
+  });
+  renderTable(filtered);
+}
+
+// ── DELETE USER ──
+function deleteUser(id, name) {
+  if (!confirm('Delete user "' + name + '"? This cannot be undone.')) return;
+
+  fetch(BACKEND + '/admin/delete/' + id + '?pwd=' + encodeURIComponent(adminPassword), {
+    method: 'DELETE'
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      showToast('✅ User "' + name + '" deleted.');
+      loadUsers();
+    } else {
+      showToast('❌ Delete failed.', true);
+    }
+  })
+  .catch(function() { showToast('❌ Error deleting user.', true); });
+}
+
+// ── TOAST ──
+function showToast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' err' : '');
+  setTimeout(function() { t.className = ''; }, 3000);
+}
+
+// ── ENTER KEY ON PASSWORD ──
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('loginPanel').style.display !== 'none') {
+    adminLogin();
+  }
+});
+</script>
+</body>
+</html>
